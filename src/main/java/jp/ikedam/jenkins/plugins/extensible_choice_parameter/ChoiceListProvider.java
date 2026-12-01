@@ -30,6 +30,8 @@ import hudson.model.AbstractDescribableImpl;
 import hudson.model.AbstractProject;
 import hudson.model.Descriptor;
 import hudson.model.Hudson;
+import hudson.model.Job;
+import hudson.model.Run;
 import java.io.Serializable;
 import java.util.List;
 
@@ -82,6 +84,23 @@ public abstract class ChoiceListProvider extends AbstractDescribableImpl<ChoiceL
     }
 
     /**
+     * Called when a build is triggered for any {@link Job} (including Pipeline jobs).
+     *
+     * Implementations can override this method to support non-{@link AbstractProject} job types.
+     * By default, delegates to {@link #onBuildTriggeredWithValue(AbstractProject, ExtensibleChoiceParameterDefinition, String)}
+     * when {@code job} is an {@link AbstractProject}.
+     *
+     * @param job the job with which this choice provider is used.
+     * @param def the parameter definition the value specified
+     * @param value the value specified.
+     */
+    public void onBuildTriggeredWithValue(Job<?, ?> job, ExtensibleChoiceParameterDefinition def, String value) {
+        if (job instanceof AbstractProject<?, ?>) {
+            onBuildTriggeredWithValue((AbstractProject<?, ?>) job, def, value);
+        }
+    }
+
+    /**
      * Called when a build is completed
      *
      * Implementations can override this method, and do custom behavior.
@@ -94,6 +113,23 @@ public abstract class ChoiceListProvider extends AbstractDescribableImpl<ChoiceL
     public void onBuildCompletedWithValue(
             AbstractBuild<?, ?> build, ExtensibleChoiceParameterDefinition def, String value) {
         // Nothing to do.
+    }
+
+    /**
+     * Called when a build is completed for any {@link Run} (including Pipeline runs).
+     *
+     * Implementations can override this method to support non-{@link AbstractBuild} run types.
+     * By default, delegates to {@link #onBuildCompletedWithValue(AbstractBuild, ExtensibleChoiceParameterDefinition, String)}
+     * when {@code build} is an {@link AbstractBuild}.
+     *
+     * @param build the run with which this choice provider is used.
+     * @param def the parameter definition the value specified
+     * @param value the value specified.
+     */
+    public void onBuildCompletedWithValue(Run<?, ?> build, ExtensibleChoiceParameterDefinition def, String value) {
+        if (build instanceof AbstractBuild<?, ?>) {
+            onBuildCompletedWithValue((AbstractBuild<?, ?>) build, def, value);
+        }
     }
 
     /**

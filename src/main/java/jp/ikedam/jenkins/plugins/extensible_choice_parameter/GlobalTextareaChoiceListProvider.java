@@ -25,6 +25,7 @@ package jp.ikedam.jenkins.plugins.extensible_choice_parameter;
 
 import hudson.Extension;
 import hudson.model.AbstractProject;
+import hudson.model.Job;
 import hudson.util.ListBoxModel;
 import java.util.ArrayList;
 import java.util.List;
@@ -276,6 +277,11 @@ public class GlobalTextareaChoiceListProvider extends AddEditedChoiceListProvide
     @Override
     protected void addEditedValue(
             AbstractProject<?, ?> project, ExtensibleChoiceParameterDefinition def, String value) {
+        addEditedValue((Job<?, ?>) project, def, value);
+    }
+
+    @Override
+    protected void addEditedValue(Job<?, ?> project, ExtensibleChoiceParameterDefinition def, String value) {
         DescriptorImpl descriptor = (DescriptorImpl) getDescriptor();
         GlobalTextareaChoiceListEntry entry = descriptor.getChoiceListEntry(getName());
 
