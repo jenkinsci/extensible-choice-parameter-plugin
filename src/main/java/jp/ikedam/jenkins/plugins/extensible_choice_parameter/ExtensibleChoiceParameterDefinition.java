@@ -48,6 +48,7 @@ import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import jenkins.model.Jenkins;
 import net.sf.json.JSONObject;
+import org.jenkinsci.Symbol;
 import org.jvnet.localizer.Localizable;
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.DoNotUse;
@@ -112,6 +113,7 @@ public class ExtensibleChoiceParameterDefinition extends SimpleParameterDefiniti
      * </dl>
      */
     @Extension
+    @Symbol("extensibleChoiceParameter")
     public static class DescriptorImpl extends ParameterDescriptor {
         private Map<String, Boolean> choiceListEnabledMap;
 
@@ -126,6 +128,41 @@ public class ExtensibleChoiceParameterDefinition extends SimpleParameterDefiniti
 
         protected Map<String, Boolean> getChoiceListEnabledMap() {
             return choiceListEnabledMap;
+        }
+
+        /**
+         * Returns the global choice lists configured for {@link GlobalTextareaChoiceListProvider}.
+         * Exposed here so Jenkins Configuration as Code (JCasC) can export and configure global choices
+         * under {@code unclassified.extensibleChoiceParameter}.
+         *
+         * @return list of configured global choice list entries.
+         */
+        public List<GlobalTextareaChoiceListEntry> getChoiceListEntryList() {
+            Jenkins jenkins = Jenkins.getInstanceOrNull();
+            if (jenkins == null) {
+                return Collections.emptyList();
+            }
+            GlobalTextareaChoiceListProvider.DescriptorImpl descriptor =
+                    jenkins.getDescriptorByType(GlobalTextareaChoiceListProvider.DescriptorImpl.class);
+            List<GlobalTextareaChoiceListEntry> entries = descriptor.getChoiceListEntryList();
+            return (entries != null) ? entries : Collections.<GlobalTextareaChoiceListEntry>emptyList();
+        }
+
+        /**
+         * Configures the global choice lists for {@link GlobalTextareaChoiceListProvider} and saves them.
+         *
+         * @param choiceListEntryList list of global choice list entries.
+         */
+        @DataBoundSetter
+        public void setChoiceListEntryList(List<GlobalTextareaChoiceListEntry> choiceListEntryList) {
+            Jenkins jenkins = Jenkins.getInstanceOrNull();
+            if (jenkins == null) {
+                return;
+            }
+            GlobalTextareaChoiceListProvider.DescriptorImpl descriptor =
+                    jenkins.getDescriptorByType(GlobalTextareaChoiceListProvider.DescriptorImpl.class);
+            descriptor.setChoiceListEntryList(choiceListEntryList);
+            descriptor.save();
         }
 
         @Override
