@@ -25,7 +25,9 @@ package jp.ikedam.jenkins.plugins.extensible_choice_parameter;
 
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
+import hudson.model.Job;
 import hudson.model.Result;
+import hudson.model.Run;
 import org.jvnet.localizer.Localizable;
 
 /**
@@ -124,6 +126,18 @@ public abstract class AddEditedChoiceListProvider extends ChoiceListProvider {
     @Override
     public void onBuildCompletedWithValue(
             AbstractBuild<?, ?> build, ExtensibleChoiceParameterDefinition def, String value) {
+        onBuildCompletedWithValue((Run<?, ?>) build, def, value);
+    }
+
+    /**
+     * Called when a build is completed for any {@link Run}.
+     *
+     * Call {@link #addEditedValue(Job, ExtensibleChoiceParameterDefinition, String)} if needed.
+     *
+     * @see jp.ikedam.jenkins.plugins.extensible_choice_parameter.ChoiceListProvider#onBuildCompletedWithValue(hudson.model.Run, jp.ikedam.jenkins.plugins.extensible_choice_parameter.ExtensibleChoiceParameterDefinition, java.lang.String)
+     */
+    @Override
+    public void onBuildCompletedWithValue(Run<?, ?> build, ExtensibleChoiceParameterDefinition def, String value) {
         if (getWhenToAdd() == null || !getWhenToAdd().contains(build.getResult())) {
             return;
         }
@@ -132,8 +146,7 @@ public abstract class AddEditedChoiceListProvider extends ChoiceListProvider {
             // not a edited value
             return;
         }
-        AbstractProject<?, ?> project = build.getProject();
-        addEditedValue(project, def, value);
+        addEditedValue(build.getParent(), def, value);
     }
 
     /**
@@ -146,6 +159,18 @@ public abstract class AddEditedChoiceListProvider extends ChoiceListProvider {
     @Override
     public void onBuildTriggeredWithValue(
             AbstractProject<?, ?> job, ExtensibleChoiceParameterDefinition def, String value) {
+        onBuildTriggeredWithValue((Job<?, ?>) job, def, value);
+    }
+
+    /**
+     * Called when a build is triggered for any {@link Job}.
+     *
+     * Call {@link #addEditedValue(Job, ExtensibleChoiceParameterDefinition, String)} if needed.
+     *
+     * @see jp.ikedam.jenkins.plugins.extensible_choice_parameter.ChoiceListProvider#onBuildTriggeredWithValue(hudson.model.Job, jp.ikedam.jenkins.plugins.extensible_choice_parameter.ExtensibleChoiceParameterDefinition, java.lang.String)
+     */
+    @Override
+    public void onBuildTriggeredWithValue(Job<?, ?> job, ExtensibleChoiceParameterDefinition def, String value) {
         if (getWhenToAdd() != WhenToAdd.Triggered) {
             return;
         }
@@ -166,4 +191,20 @@ public abstract class AddEditedChoiceListProvider extends ChoiceListProvider {
      */
     protected abstract void addEditedValue(
             AbstractProject<?, ?> project, ExtensibleChoiceParameterDefinition def, String value);
+
+    /**
+     * Called to add an edited value to the choice list for any {@link Job} (including Pipeline jobs).
+     *
+     * By default, delegates to {@link #addEditedValue(AbstractProject, ExtensibleChoiceParameterDefinition, String)}
+     * when {@code project} is an {@link AbstractProject}.
+     *
+     * @param project the job with which this choice provider is used.
+     * @param def the parameter definition.
+     * @param value the edited value to add.
+     */
+    protected void addEditedValue(Job<?, ?> project, ExtensibleChoiceParameterDefinition def, String value) {
+        if (project instanceof AbstractProject<?, ?>) {
+            addEditedValue((AbstractProject<?, ?>) project, def, value);
+        }
+    }
 }

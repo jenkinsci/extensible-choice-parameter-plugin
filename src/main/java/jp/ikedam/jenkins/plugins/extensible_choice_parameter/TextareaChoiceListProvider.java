@@ -26,6 +26,7 @@ package jp.ikedam.jenkins.plugins.extensible_choice_parameter;
 import hudson.Extension;
 import hudson.model.AbstractProject;
 import hudson.model.Descriptor;
+import hudson.model.Job;
 import hudson.util.ListBoxModel;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -166,6 +167,11 @@ public class TextareaChoiceListProvider extends AddEditedChoiceListProvider {
     @Override
     protected void addEditedValue(
             AbstractProject<?, ?> project, ExtensibleChoiceParameterDefinition def, String value) {
+        addEditedValue((Job<?, ?>) project, def, value);
+    }
+
+    @Override
+    protected void addEditedValue(Job<?, ?> project, ExtensibleChoiceParameterDefinition def, String value) {
         LOGGER.info(String.format(
                 "Add new value %s to parameter %s in project %s", value, def.getName(), project.getName()));
         List<String> newChoiceList = new ArrayList<String>(getChoiceList());
