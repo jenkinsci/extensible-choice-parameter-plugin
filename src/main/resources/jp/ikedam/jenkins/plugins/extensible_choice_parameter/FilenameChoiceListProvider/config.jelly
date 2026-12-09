@@ -26,6 +26,9 @@ THE SOFTWARE.
     <f:entry title="${%Base Directory}" field="baseDirPath">
         <f:textbox />
     </f:entry>
+    <f:entry title="${%Base Directory Variable Name}" field="baseDirVariableName">
+        <f:textbox />
+    </f:entry>
     <f:entry title="${%File Name Pattern}" field="includePattern">
         <f:textbox />
     </f:entry>

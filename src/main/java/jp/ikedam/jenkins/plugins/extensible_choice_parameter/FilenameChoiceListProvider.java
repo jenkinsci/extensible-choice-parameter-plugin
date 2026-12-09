@@ -23,9 +23,13 @@
  */
 package jp.ikedam.jenkins.plugins.extensible_choice_parameter;
 
+import hudson.EnvVars;
 import hudson.Extension;
+import hudson.Util;
 import hudson.model.Descriptor;
+import hudson.model.Run;
 import hudson.util.FormValidation;
+import hudson.util.VariableResolver;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,6 +39,7 @@ import jenkins.model.Jenkins;
 import org.apache.tools.ant.DirectoryScanner;
 import org.jvnet.localizer.Localizable;
 import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.verb.POST;
 
@@ -83,6 +88,8 @@ public class FilenameChoiceListProvider extends ChoiceListProvider {
 
     private final String baseDirPath;
 
+    private String baseDirVariableName;
+
     /**
      * Returns a path to a directory to scan for files.
      *
@@ -93,6 +100,26 @@ public class FilenameChoiceListProvider extends ChoiceListProvider {
      */
     public String getBaseDirPath() {
         return baseDirPath;
+    }
+
+    /**
+     * Returns the optional environment variable name used to expose {@link #getBaseDirPath()} to builds.
+     *
+     * @return the environment variable name, or {@code null} if not configured.
+     */
+    public String getBaseDirVariableName() {
+        return baseDirVariableName;
+    }
+
+    /**
+     * Sets the optional environment variable name used to expose {@link #getBaseDirPath()} to builds.
+     * Blank values are normalized to {@code null}.
+     *
+     * @param baseDirVariableName the environment variable name, or {@code null}/blank to disable.
+     */
+    @DataBoundSetter
+    public void setBaseDirVariableName(String baseDirVariableName) {
+        this.baseDirVariableName = Util.fixEmptyAndTrim(baseDirVariableName);
     }
 
     /**
@@ -341,6 +368,18 @@ public class FilenameChoiceListProvider extends ChoiceListProvider {
                 getEmptyChoiceType());
     }
 
+    @Override
+    public void buildEnvironment(Run<?, ?> build, ExtensibleChoiceParameterDefinition def, String value, EnvVars env) {
+        String varName = Util.fixEmptyAndTrim(getBaseDirVariableName());
+        String dirPath = Util.fixEmptyAndTrim(getBaseDirPath());
+        if (varName == null || dirPath == null) {
+            return;
+        }
+        if (!env.containsKey(varName)) {
+            env.put(varName, dirPath);
+        }
+    }
+
     /**
      * Class for view.
      */
@@ -376,6 +415,36 @@ public class FilenameChoiceListProvider extends ChoiceListProvider {
             File baseDir = getBaseDir(baseDirPath);
             if (!baseDir.exists() || !baseDir.isDirectory()) {
                 return FormValidation.warning(Messages.FilenameChoiceListProvider_BaseDirPath_empty());
+            }
+
+            return FormValidation.ok();
+        }
+
+        /**
+         * Validate the optional environment variable name for exposing {@code baseDirPath}.
+         *
+         * @param baseDirVariableName the optional variable name
+         * @return FormValidation object
+         */
+        public FormValidation doCheckBaseDirVariableName(@QueryParameter String baseDirVariableName) {
+            final String trimmedName = Util.fixEmptyAndTrim(baseDirVariableName);
+            if (trimmedName == null) {
+                return FormValidation.ok();
+            }
+
+            final String EXPANDED = "GOOD";
+            String expanded = Util.replaceMacro(String.format("${%s}", trimmedName), new VariableResolver<String>() {
+                @Override
+                public String resolve(String name) {
+                    if (trimmedName.equals(name)) {
+                        return EXPANDED;
+                    }
+                    return null;
+                }
+            });
+
+            if (!EXPANDED.equals(expanded)) {
+                return FormValidation.warning(Messages.ExtensibleChoiceParameterDefinition_Name_invalid());
             }
 
             return FormValidation.ok();

@@ -24,6 +24,7 @@
 package jp.ikedam.jenkins.plugins.extensible_choice_parameter;
 
 import hudson.DescriptorExtensionList;
+import hudson.EnvVars;
 import hudson.ExtensionPoint;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractDescribableImpl;
@@ -130,6 +131,21 @@ public abstract class ChoiceListProvider extends AbstractDescribableImpl<ChoiceL
         if (build instanceof AbstractBuild<?, ?>) {
             onBuildCompletedWithValue((AbstractBuild<?, ?>) build, def, value);
         }
+    }
+
+    /**
+     * Contributes additional environment variables for a build using this choice provider.
+     *
+     * Implementations can override this method to expose provider-specific metadata to builds.
+     * Default implementation does nothing.
+     *
+     * @param build the build with which this choice provider is used.
+     * @param def the parameter definition using this provider.
+     * @param value the parameter value selected for the build, or {@code null} if unset.
+     * @param env the build environment variables map to populate.
+     */
+    public void buildEnvironment(Run<?, ?> build, ExtensibleChoiceParameterDefinition def, String value, EnvVars env) {
+        // Nothing to do.
     }
 
     /**
