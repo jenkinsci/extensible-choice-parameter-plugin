@@ -302,7 +302,7 @@ public class GlobalTextareaChoiceListProvider extends AddEditedChoiceListProvide
         LOGGER.info(String.format(
                 "Add a new value %s to parameter %s(%s) in project %s",
                 value, def.getName(), getName(), project.getName()));
-        entry.addEditedValue(value);
+        entry.addEditedValue(value, isAddToTop());
 
         try {
             descriptor.save();

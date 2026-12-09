@@ -29,6 +29,7 @@ import hudson.model.Job;
 import hudson.model.Result;
 import hudson.model.Run;
 import org.jvnet.localizer.Localizable;
+import org.kohsuke.stapler.DataBoundSetter;
 
 /**
  * ChoiceListProvider that can add edited value.
@@ -87,6 +88,8 @@ public abstract class AddEditedChoiceListProvider extends ChoiceListProvider {
 
     private WhenToAdd whenToAdd = null;
 
+    private boolean addToTop = false;
+
     /**
      * Returns when to add a edited value.
      *
@@ -96,6 +99,27 @@ public abstract class AddEditedChoiceListProvider extends ChoiceListProvider {
      */
     public WhenToAdd getWhenToAdd() {
         return whenToAdd;
+    }
+
+    /**
+     * Returns whether edited values should be inserted at the top of the choice list (position 0)
+     * instead of appended at the end.
+     *
+     * @return {@code true} to insert edited values at position 0; {@code false} to append at the end.
+     */
+    public boolean isAddToTop() {
+        return addToTop;
+    }
+
+    /**
+     * Sets whether edited values should be inserted at the top of the choice list (position 0)
+     * instead of appended at the end.
+     *
+     * @param addToTop {@code true} to insert edited values at position 0; {@code false} to append at the end.
+     */
+    @DataBoundSetter
+    public void setAddToTop(boolean addToTop) {
+        this.addToTop = addToTop;
     }
 
     /**

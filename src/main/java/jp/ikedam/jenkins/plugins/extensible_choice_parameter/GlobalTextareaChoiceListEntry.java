@@ -197,8 +197,22 @@ public class GlobalTextareaChoiceListEntry extends AbstractDescribableImpl<Globa
      * @param value
      */
     public void addEditedValue(String value) {
+        addEditedValue(value, false);
+    }
+
+    /**
+     * Adds an edited value to this choice list entry.
+     *
+     * @param value the value to add.
+     * @param addToTop {@code true} to insert at position 0; {@code false} to append to the end.
+     */
+    public void addEditedValue(String value, boolean addToTop) {
         List<String> newChoiceList = new ArrayList<String>(getChoiceList());
-        newChoiceList.add(value);
+        if (addToTop) {
+            newChoiceList.add(0, value);
+        } else {
+            newChoiceList.add(value);
+        }
         setChoiceList(newChoiceList);
     }
 

@@ -175,7 +175,11 @@ public class TextareaChoiceListProvider extends AddEditedChoiceListProvider {
         LOGGER.info(String.format(
                 "Add new value %s to parameter %s in project %s", value, def.getName(), project.getName()));
         List<String> newChoiceList = new ArrayList<String>(getChoiceList());
-        newChoiceList.add(value);
+        if (isAddToTop()) {
+            newChoiceList.add(0, value);
+        } else {
+            newChoiceList.add(value);
+        }
         setChoiceList(newChoiceList);
         try {
             project.save();
